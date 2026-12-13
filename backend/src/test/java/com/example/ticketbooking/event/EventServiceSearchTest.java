@@ -8,6 +8,7 @@ import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
+import com.example.ticketbooking.booking.BookingRepository;
 import java.math.BigDecimal;
 import java.time.Clock;
 import java.time.Instant;
@@ -30,12 +31,14 @@ class EventServiceSearchTest {
 
     @Mock
     private EventRepository eventRepository;
+    @Mock
+    private BookingRepository bookingRepository;
 
     private EventService service;
 
     @BeforeEach
     void setUp() {
-        service = new EventService(eventRepository, Clock.fixed(NOW, ZoneOffset.UTC));
+        service = new EventService(eventRepository, bookingRepository, Clock.fixed(NOW, ZoneOffset.UTC));
     }
 
     private static EventSearchCriteria criteria(Instant from, Instant to, String minPrice, String maxPrice) {

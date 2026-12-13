@@ -10,6 +10,7 @@ import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
+import com.example.ticketbooking.booking.BookingRepository;
 import java.math.BigDecimal;
 import java.time.Clock;
 import java.time.Instant;
@@ -31,12 +32,14 @@ class EventServiceTest {
 
     @Mock
     private EventRepository eventRepository;
+    @Mock
+    private BookingRepository bookingRepository;
 
     private EventService service;
 
     @BeforeEach
     void setUp() {
-        service = new EventService(eventRepository, Clock.fixed(NOW, ZoneOffset.UTC));
+        service = new EventService(eventRepository, bookingRepository, Clock.fixed(NOW, ZoneOffset.UTC));
     }
 
     private CreateEventRequest createRequest(String code) {
@@ -140,10 +143,22 @@ class EventServiceTest {
     void deleteRemovesEvent() {
         Event existing = event(1L, "DEL-1", LATER, "50.00", 40);
         when(eventRepository.findById(1L)).thenReturn(Optional.of(existing));
+        when(bookingRepository.existsByEventId(1L)).thenReturn(false);
 
         service.delete(1L);
 
         verify(eventRepository).delete(existing);
+    }
+
+    @Test
+    void deleteRejectsEventThatHasBookings() {
+        Event existing = event(1L, "DEL-1", LATER, "50.00", 40);
+        when(eventRepository.findById(1L)).thenReturn(Optional.of(existing));
+        when(bookingRepository.existsByEventId(1L)).thenReturn(true);
+
+        assertApiException(() -> service.delete(1L), HttpStatus.CONFLICT);
+
+        verify(eventRepository, never()).delete(any(Event.class));
     }
 
     @Test
