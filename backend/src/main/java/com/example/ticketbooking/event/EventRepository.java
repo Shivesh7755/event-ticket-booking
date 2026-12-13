@@ -23,4 +23,13 @@ public interface EventRepository extends JpaRepository<Event, Long>, JpaSpecific
     @Modifying
     @Query("update Event e set e.seatsAvailable = e.seatsAvailable + :seats where e.id = :id")
     int increaseSeats(@Param("id") Long id, @Param("seats") int seats);
+
+    /**
+     * Takes seats in ONE guarded statement: it only changes the row when enough seats are left.
+     * Returns 1 when the seats were reserved and 0 when someone else got there first.
+     */
+    @Modifying
+    @Query("update Event e set e.seatsAvailable = e.seatsAvailable - :tickets "
+            + "where e.id = :id and e.seatsAvailable >= :tickets")
+    int reserveSeats(@Param("id") Long id, @Param("tickets") int tickets);
 }

@@ -1,5 +1,6 @@
 package com.example.ticketbooking.event;
 
+import com.example.ticketbooking.booking.BookingRepository;
 import com.example.ticketbooking.common.ApiException;
 import java.time.Clock;
 import java.util.List;
@@ -14,10 +15,12 @@ import org.springframework.transaction.annotation.Transactional;
 public class EventService {
 
     private final EventRepository eventRepository;
+    private final BookingRepository bookingRepository;
     private final Clock clock;
 
-    public EventService(EventRepository eventRepository, Clock clock) {
+    public EventService(EventRepository eventRepository, BookingRepository bookingRepository, Clock clock) {
         this.eventRepository = eventRepository;
+        this.bookingRepository = bookingRepository;
         this.clock = clock;
     }
 
@@ -80,7 +83,12 @@ public class EventService {
 
     @Transactional
     public void delete(Long id) {
-        eventRepository.delete(findEvent(id));
+        Event event = findEvent(id);
+        // Deleting would also destroy people's booking history, so it is refused.
+        if (bookingRepository.existsByEventId(id)) {
+            throw ApiException.conflict("This event already has bookings and cannot be deleted");
+        }
+        eventRepository.delete(event);
     }
 
     @Transactional
