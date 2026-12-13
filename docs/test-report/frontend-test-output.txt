@@ -1,0 +1,39 @@
+
+> event-ticket-booking-frontend@1.0.0 test
+> vitest run
+
+
+[1m[7m[36m RUN [39m[27m[22m [36mv2.1.8 [39m[90mC:/work/event-ticket-booking/frontend[39m
+
+ [32m✓[39m src/lib/api.test.js [2m([22m[2m11 tests[22m[2m)[22m[90m 57[2mms[22m[39m
+ [32m✓[39m src/lib/format.test.js [2m([22m[2m8 tests[22m[2m)[22m[90m 27[2mms[22m[39m
+ [32m✓[39m src/lib/eventState.test.js [2m([22m[2m5 tests[22m[2m)[22m[90m 16[2mms[22m[39m
+ [32m✓[39m src/components/guards.test.jsx [2m([22m[2m5 tests[22m[2m)[22m[33m 385[2mms[22m[39m
+ [32m✓[39m src/components/EventCard.test.jsx [2m([22m[2m5 tests[22m[2m)[22m[33m 783[2mms[22m[39m
+   [33m[2m✓[22m[39m EventCard[2m > [22mshows the event details [33m496[2mms[22m[39m
+ [32m✓[39m src/components/BookDialog.test.jsx [2m([22m[2m6 tests[22m[2m)[22m[33m 1363[2mms[22m[39m
+   [33m[2m✓[22m[39m BookDialog[2m > [22mupdates the total when the ticket count changes [33m547[2mms[22m[39m
+ [32m✓[39m src/pages/MyBookingsPage.test.jsx [2m([22m[2m6 tests[22m[2m)[22m[33m 1391[2mms[22m[39m
+   [33m[2m✓[22m[39m MyBookingsPage[2m > [22masks for confirmation, cancels and reloads the list [33m364[2mms[22m[39m
+ [32m✓[39m src/pages/LoginPage.test.jsx [2m([22m[2m3 tests[22m[2m)[22m[33m 2041[2mms[22m[39m
+   [33m[2m✓[22m[39m LoginPage[2m > [22mlogs in and goes to the home page [33m1351[2mms[22m[39m
+   [33m[2m✓[22m[39m LoginPage[2m > [22mshows the server message when the credentials are wrong [33m665[2mms[22m[39m
+ [32m✓[39m src/pages/EventsPage.test.jsx [2m([22m[2m7 tests[22m[2m)[22m[33m 2354[2mms[22m[39m
+   [33m[2m✓[22m[39m EventsPage[2m > [22mlists the upcoming events and disables Book for sold-out ones [33m741[2mms[22m[39m
+   [33m[2m✓[22m[39m EventsPage[2m > [22mbooks the chosen number of tickets and refreshes the list [33m514[2mms[22m[39m
+   [33m[2m✓[22m[39m EventsPage[2m > [22msearches with the filters the user typed [33m411[2mms[22m[39m
+   [33m[2m✓[22m[39m EventsPage[2m > [22mclears the filters and shows all upcoming events again [33m334[2mms[22m[39m
+ [32m✓[39m src/pages/RegisterPage.test.jsx [2m([22m[2m3 tests[22m[2m)[22m[33m 2992[2mms[22m[39m
+   [33m[2m✓[22m[39m RegisterPage[2m > [22mregisters and goes to the home page [33m1434[2mms[22m[39m
+   [33m[2m✓[22m[39m RegisterPage[2m > [22mshows validation messages next to the fields [33m790[2mms[22m[39m
+   [33m[2m✓[22m[39m RegisterPage[2m > [22mshows a message when the email is already registered [33m764[2mms[22m[39m
+ [32m✓[39m src/pages/AdminPage.test.jsx [2m([22m[2m7 tests[22m[2m)[22m[33m 4026[2mms[22m[39m
+   [33m[2m✓[22m[39m AdminPage[2m > [22mcreates an event from the form [33m1656[2mms[22m[39m
+   [33m[2m✓[22m[39m AdminPage[2m > [22mshows a duplicate event code error inside the form [33m970[2mms[22m[39m
+   [33m[2m✓[22m[39m AdminPage[2m > [22medits an existing event without sending the seat count [33m548[2mms[22m[39m
+ [32m✓[39m src/lib/filters.test.js [2m([22m[2m5 tests[22m[2m)[22m[90m 17[2mms[22m[39m
+
+[2m Test Files [22m [1m[32m12 passed[39m[22m[90m (12)[39m
+[2m      Tests [22m [1m[32m71 passed[39m[22m[90m (71)[39m
+[2m   Start at [22m 15:46:39
+[2m   Duration [22m 14.44s[2m (transform 1.86s, setup 21.46s, collect 11.28s, tests 15.45s, environment 51.88s, prepare 8.57s)[22m

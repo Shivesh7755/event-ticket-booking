@@ -1,0 +1,70 @@
+
+[1m[7m[36m RUN [39m[27m[22m [36mv2.1.8 [39m[90mC:/work/event-ticket-booking/frontend[39m
+      [2mCoverage enabled with [22m[33mv8[39m
+
+ [32m✓[39m src/lib/eventState.test.js [2m([22m[2m5 tests[22m[2m)[22m[90m 5[2mms[22m[39m
+ [32m✓[39m src/lib/format.test.js [2m([22m[2m8 tests[22m[2m)[22m[90m 8[2mms[22m[39m
+ [32m✓[39m src/lib/api.test.js [2m([22m[2m11 tests[22m[2m)[22m[90m 20[2mms[22m[39m
+ [32m✓[39m src/components/guards.test.jsx [2m([22m[2m5 tests[22m[2m)[22m[90m 133[2mms[22m[39m
+ [32m✓[39m src/components/EventCard.test.jsx [2m([22m[2m5 tests[22m[2m)[22m[90m 215[2mms[22m[39m
+ [32m✓[39m src/components/BookDialog.test.jsx [2m([22m[2m6 tests[22m[2m)[22m[33m 637[2mms[22m[39m
+ [32m✓[39m src/pages/MyBookingsPage.test.jsx [2m([22m[2m6 tests[22m[2m)[22m[33m 573[2mms[22m[39m
+ [32m✓[39m src/pages/EventsPage.test.jsx [2m([22m[2m7 tests[22m[2m)[22m[33m 1092[2mms[22m[39m
+ [32m✓[39m src/pages/LoginPage.test.jsx [2m([22m[2m3 tests[22m[2m)[22m[33m 1367[2mms[22m[39m
+   [33m[2m✓[22m[39m LoginPage[2m > [22mlogs in and goes to the home page [33m726[2mms[22m[39m
+   [33m[2m✓[22m[39m LoginPage[2m > [22mshows the server message when the credentials are wrong [33m632[2mms[22m[39m
+ [32m✓[39m src/lib/filters.test.js [2m([22m[2m5 tests[22m[2m)[22m[90m 4[2mms[22m[39m
+ [32m✓[39m src/pages/RegisterPage.test.jsx [2m([22m[2m3 tests[22m[2m)[22m[33m 2239[2mms[22m[39m
+   [33m[2m✓[22m[39m RegisterPage[2m > [22mregisters and goes to the home page [33m790[2mms[22m[39m
+   [33m[2m✓[22m[39m RegisterPage[2m > [22mshows validation messages next to the fields [33m740[2mms[22m[39m
+   [33m[2m✓[22m[39m RegisterPage[2m > [22mshows a message when the email is already registered [33m706[2mms[22m[39m
+ [32m✓[39m src/pages/AdminPage.test.jsx [2m([22m[2m7 tests[22m[2m)[22m[33m 3039[2mms[22m[39m
+   [33m[2m✓[22m[39m AdminPage[2m > [22mcreates an event from the form [33m1026[2mms[22m[39m
+   [33m[2m✓[22m[39m AdminPage[2m > [22mshows a duplicate event code error inside the form [33m897[2mms[22m[39m
+   [33m[2m✓[22m[39m AdminPage[2m > [22medits an existing event without sending the seat count [33m535[2mms[22m[39m
+
+[2m Test Files [22m [1m[32m12 passed[39m[22m[90m (12)[39m
+[2m      Tests [22m [1m[32m71 passed[39m[22m[90m (71)[39m
+[2m   Start at [22m 15:46:56
+[2m   Duration [22m 9.33s[2m (transform 726ms, setup 6.30s, collect 3.14s, tests 9.33s, environment 34.29s, prepare 9.43s)[22m
+
+[34m % [39m[2mCoverage report from [22m[33mv8[39m
+-------------------|---------|----------|---------|---------|-------------------
+File               | % Stmts | % Branch | % Funcs | % Lines | Uncovered Line #s
+-------------------|---------|----------|---------|---------|-------------------
+All files          |   89.46 |    88.68 |   82.29 |   89.46 |
+ frontend          |       0 |        0 |       0 |       0 |
+  ...css.config.js |       0 |        0 |       0 |       0 | 1-6
+  ...ind.config.js |       0 |        0 |       0 |       0 | 1-16
+ frontend/src      |       0 |        0 |       0 |       0 |
+  App.jsx          |       0 |        0 |       0 |       0 | 1-38
+  main.jsx         |       0 |        0 |       0 |       0 | 1-10
+ ...src/components |      88 |    87.32 |    90.9 |      88 |
+  ...atsDialog.jsx |   96.77 |       75 |     100 |   96.77 | 29
+  AuthLayout.jsx   |     100 |      100 |     100 |     100 |
+  BookDialog.jsx   |     100 |    83.33 |      75 |     100 | 13
+  ...irmDialog.jsx |     100 |    66.66 |     100 |     100 | 17
+  EventCard.jsx    |     100 |     87.5 |     100 |     100 | 14
+  ...ormDialog.jsx |     100 |    92.85 |     100 |     100 | 42,59
+  Modal.jsx        |     100 |    71.42 |     100 |     100 | 6,14
+  Navbar.jsx       |       0 |        0 |       0 |       0 | 1-49
+  Notice.jsx       |     100 |      100 |     100 |     100 |
+  RequireAdmin.jsx |     100 |      100 |     100 |     100 |
+  RequireAuth.jsx  |     100 |      100 |     100 |     100 |
+ ...nd/src/context |   94.28 |    92.85 |     100 |   94.28 |
+  AuthContext.jsx  |   94.28 |    92.85 |     100 |   94.28 | 12-13
+ frontend/src/lib  |   96.05 |    93.33 |   89.28 |   96.05 |
+  api.js           |     100 |    94.28 |      80 |     100 | 26,52
+  eventState.js    |     100 |      100 |     100 |     100 |
+  filters.js       |     100 |      100 |     100 |     100 |
+  format.js        |     100 |      100 |     100 |     100 |
+  session.js       |      80 |    72.72 |     100 |      80 | 11-12,18-19,25-26
+ ...tend/src/pages |   98.86 |    88.78 |   77.77 |   98.86 |
+  AdminPage.jsx    |   96.77 |    88.57 |   68.75 |   96.77 | 26,109-111
+  EventsPage.jsx   |     100 |    96.55 |      75 |     100 | 65
+  LoginPage.jsx    |     100 |      100 |     100 |     100 |
+  ...kingsPage.jsx |   98.92 |    83.33 |      80 |   98.92 | 27
+  RegisterPage.jsx |     100 |    76.92 |     100 |     100 | 24-39,51
+ frontend/src/test |     100 |      100 |     100 |     100 |
+  render.jsx       |     100 |      100 |     100 |     100 |
+-------------------|---------|----------|---------|---------|-------------------

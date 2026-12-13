@@ -1,0 +1,105 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>BookingService.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">ticket-booking</a> &gt; <a href="index.source.html" class="el_package">com.example.ticketbooking.booking</a> &gt; <span class="el_source">BookingService.java</span></div><h1>BookingService.java</h1><pre class="source lang-java linenums">package com.example.ticketbooking.booking;
+
+import com.example.ticketbooking.common.ApiException;
+import com.example.ticketbooking.event.Event;
+import com.example.ticketbooking.event.EventRepository;
+import com.example.ticketbooking.user.User;
+import com.example.ticketbooking.user.UserRepository;
+import java.math.BigDecimal;
+import java.time.Clock;
+import java.time.Instant;
+import java.util.List;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+/** Business rules for booking tickets. */
+@Service
+public class BookingService {
+
+    private final BookingRepository bookingRepository;
+    private final EventRepository eventRepository;
+    private final UserRepository userRepository;
+    private final Clock clock;
+
+    public BookingService(BookingRepository bookingRepository, EventRepository eventRepository,
+<span class="fc" id="L25">                          UserRepository userRepository, Clock clock) {</span>
+<span class="fc" id="L26">        this.bookingRepository = bookingRepository;</span>
+<span class="fc" id="L27">        this.eventRepository = eventRepository;</span>
+<span class="fc" id="L28">        this.userRepository = userRepository;</span>
+<span class="fc" id="L29">        this.clock = clock;</span>
+<span class="fc" id="L30">    }</span>
+
+    /**
+     * Books tickets. Rules: at least 1 ticket, event must not have started, enough seats must be left.
+     *
+     * &lt;p&gt;The final seat reduction is ONE guarded database statement
+     * (&quot;seats = seats - n WHERE seats &gt;= n&quot;). If two people race for the last seats, the database lets
+     * only one of them win, so seats can never go below zero and nothing is oversold.
+     */
+    @Transactional
+    public BookingResponse book(Long userId, Long eventId, int tickets) {
+<span class="fc bfc" id="L41" title="All 2 branches covered.">        if (tickets &lt; 1) {</span>
+<span class="fc" id="L42">            throw ApiException.badRequest(&quot;Number of tickets must be a whole number of at least 1&quot;);</span>
+        }
+<span class="fc" id="L44">        Event event = eventRepository.findById(eventId)</span>
+<span class="fc" id="L45">                .orElseThrow(() -&gt; ApiException.notFound(&quot;Event &quot; + eventId + &quot; was not found&quot;));</span>
+
+<span class="fc" id="L47">        Instant now = clock.instant();</span>
+<span class="fc bfc" id="L48" title="All 2 branches covered.">        if (event.hasStarted(now)) {</span>
+<span class="fc" id="L49">            throw ApiException.conflict(&quot;This event has already started and can no longer be booked&quot;);</span>
+        }
+<span class="fc" id="L51">        int available = event.getSeatsAvailable();</span>
+<span class="fc bfc" id="L52" title="All 2 branches covered.">        if (available == 0) {</span>
+<span class="fc" id="L53">            throw ApiException.conflict(&quot;This event is sold out&quot;);</span>
+        }
+<span class="fc bfc" id="L55" title="All 2 branches covered.">        if (tickets &gt; available) {</span>
+<span class="fc" id="L56">            throw ApiException.conflict(&quot;Only &quot; + available + &quot; seats are available&quot;);</span>
+        }
+<span class="fc bfc" id="L58" title="All 2 branches covered.">        if (eventRepository.reserveSeats(eventId, tickets) == 0) {</span>
+<span class="fc" id="L59">            throw ApiException.conflict(&quot;Not enough seats are available any more&quot;);</span>
+        }
+
+<span class="fc" id="L62">        User user = userRepository.findById(userId)</span>
+<span class="pc" id="L63">                .orElseThrow(() -&gt; ApiException.unauthorized(&quot;Your account no longer exists&quot;));</span>
+<span class="fc" id="L64">        BigDecimal total = event.getTicketPrice().multiply(BigDecimal.valueOf(tickets));</span>
+<span class="fc" id="L65">        Booking booking = bookingRepository.save(</span>
+                new Booking(user, event, tickets, total, now, BookingStatus.CONFIRMED));
+<span class="fc" id="L67">        return BookingResponse.from(booking, now);</span>
+    }
+
+    /** The logged-in user's own bookings, newest first. */
+    @Transactional(readOnly = true)
+    public List&lt;BookingResponse&gt; listMine(Long userId) {
+<span class="fc" id="L73">        Instant now = clock.instant();</span>
+<span class="fc" id="L74">        return bookingRepository.findAllByUserIdWithEvent(userId).stream()</span>
+<span class="fc" id="L75">                .map(booking -&gt; BookingResponse.from(booking, now))</span>
+<span class="fc" id="L76">                .toList();</span>
+    }
+
+    /**
+     * Cancels a booking. Rules: only the owner, only while CONFIRMED, only before the event starts.
+     * The tickets go back to the event's seats in one database statement.
+     */
+    @Transactional
+    public BookingResponse cancel(Long userId, Long bookingId) {
+<span class="fc" id="L85">        Booking booking = bookingRepository.findByIdForUpdate(bookingId)</span>
+<span class="fc" id="L86">                .orElseThrow(() -&gt; ApiException.notFound(&quot;Booking &quot; + bookingId + &quot; was not found&quot;));</span>
+
+<span class="fc bfc" id="L88" title="All 2 branches covered.">        if (!booking.getUser().getId().equals(userId)) {</span>
+<span class="fc" id="L89">            throw ApiException.forbidden(&quot;You can only cancel your own bookings&quot;);</span>
+        }
+<span class="fc bfc" id="L91" title="All 2 branches covered.">        if (booking.getStatus() == BookingStatus.CANCELLED) {</span>
+<span class="fc" id="L92">            throw ApiException.conflict(&quot;This booking has already been cancelled&quot;);</span>
+        }
+<span class="fc" id="L94">        Instant now = clock.instant();</span>
+<span class="fc" id="L95">        Event event = booking.getEvent();</span>
+<span class="fc bfc" id="L96" title="All 2 branches covered.">        if (event.hasStarted(now)) {</span>
+<span class="fc" id="L97">            throw ApiException.conflict(&quot;Bookings cannot be cancelled after the event has started&quot;);</span>
+        }
+
+<span class="fc" id="L100">        booking.setStatus(BookingStatus.CANCELLED);</span>
+<span class="fc" id="L101">        eventRepository.increaseSeats(event.getId(), booking.getTickets());</span>
+<span class="fc" id="L102">        return BookingResponse.from(booking, now);</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.12.202403310830</span></div></body></html>

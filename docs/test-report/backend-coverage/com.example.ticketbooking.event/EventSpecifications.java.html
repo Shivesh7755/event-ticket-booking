@@ -1,0 +1,79 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>EventSpecifications.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">ticket-booking</a> &gt; <a href="index.source.html" class="el_package">com.example.ticketbooking.event</a> &gt; <span class="el_source">EventSpecifications.java</span></div><h1>EventSpecifications.java</h1><pre class="source lang-java linenums">package com.example.ticketbooking.event;
+
+import java.math.BigDecimal;
+import java.time.Instant;
+import java.util.Locale;
+import org.springframework.data.jpa.domain.Specification;
+import org.springframework.util.StringUtils;
+
+/**
+ * Builds the database query for event search out of small, reusable filters (&quot;specifications&quot;).
+ * Each filter is only added when the caller supplied a value, so we never concatenate SQL by hand.
+ */
+public final class EventSpecifications {
+
+    /** Escape character for LIKE. &quot;!&quot; has no special meaning in SQL string literals (unlike backslash in MySQL). */
+    private static final char LIKE_ESCAPE = '!';
+
+    private EventSpecifications() {
+    }
+
+    public static Specification&lt;Event&gt; fromCriteria(EventSearchCriteria criteria) {
+<span class="fc" id="L22">        Specification&lt;Event&gt; spec = (root, query, builder) -&gt; builder.conjunction(); // &quot;no filter&quot; = match all</span>
+<span class="fc bfc" id="L23" title="All 2 branches covered.">        if (StringUtils.hasText(criteria.name())) {</span>
+<span class="fc" id="L24">            spec = spec.and(containsIgnoreCase(&quot;name&quot;, criteria.name()));</span>
+        }
+<span class="fc bfc" id="L26" title="All 2 branches covered.">        if (StringUtils.hasText(criteria.venue())) {</span>
+<span class="fc" id="L27">            spec = spec.and(containsIgnoreCase(&quot;venue&quot;, criteria.venue()));</span>
+        }
+<span class="fc bfc" id="L29" title="All 2 branches covered.">        if (StringUtils.hasText(criteria.category())) {</span>
+<span class="fc" id="L30">            spec = spec.and(categoryEquals(criteria.category()));</span>
+        }
+<span class="fc bfc" id="L32" title="All 2 branches covered.">        if (criteria.from() != null) {</span>
+<span class="fc" id="L33">            spec = spec.and(startsOnOrAfter(criteria.from()));</span>
+        }
+<span class="fc bfc" id="L35" title="All 2 branches covered.">        if (criteria.to() != null) {</span>
+<span class="fc" id="L36">            spec = spec.and(startsOnOrBefore(criteria.to()));</span>
+        }
+<span class="fc bfc" id="L38" title="All 2 branches covered.">        if (criteria.minPrice() != null) {</span>
+<span class="fc" id="L39">            spec = spec.and(priceAtLeast(criteria.minPrice()));</span>
+        }
+<span class="fc bfc" id="L41" title="All 2 branches covered.">        if (criteria.maxPrice() != null) {</span>
+<span class="fc" id="L42">            spec = spec.and(priceAtMost(criteria.maxPrice()));</span>
+        }
+<span class="fc" id="L44">        return spec;</span>
+    }
+
+    private static Specification&lt;Event&gt; containsIgnoreCase(String field, String text) {
+<span class="fc" id="L48">        String pattern = &quot;%&quot; + escapeLike(text.trim().toLowerCase(Locale.ROOT)) + &quot;%&quot;;</span>
+<span class="fc" id="L49">        return (root, query, builder) -&gt; builder.like(builder.lower(root.&lt;String&gt;get(field)), pattern, LIKE_ESCAPE);</span>
+    }
+
+    private static Specification&lt;Event&gt; categoryEquals(String category) {
+<span class="fc" id="L53">        String wanted = category.trim().toLowerCase(Locale.ROOT);</span>
+<span class="fc" id="L54">        return (root, query, builder) -&gt; builder.equal(builder.lower(root.&lt;String&gt;get(&quot;category&quot;)), wanted);</span>
+    }
+
+    private static Specification&lt;Event&gt; startsOnOrAfter(Instant from) {
+<span class="fc" id="L58">        return (root, query, builder) -&gt; builder.greaterThanOrEqualTo(root.&lt;Instant&gt;get(&quot;eventDateTime&quot;), from);</span>
+    }
+
+    private static Specification&lt;Event&gt; startsOnOrBefore(Instant to) {
+<span class="fc" id="L62">        return (root, query, builder) -&gt; builder.lessThanOrEqualTo(root.&lt;Instant&gt;get(&quot;eventDateTime&quot;), to);</span>
+    }
+
+    private static Specification&lt;Event&gt; priceAtLeast(BigDecimal min) {
+<span class="fc" id="L66">        return (root, query, builder) -&gt; builder.greaterThanOrEqualTo(root.&lt;BigDecimal&gt;get(&quot;ticketPrice&quot;), min);</span>
+    }
+
+    private static Specification&lt;Event&gt; priceAtMost(BigDecimal max) {
+<span class="fc" id="L70">        return (root, query, builder) -&gt; builder.lessThanOrEqualTo(root.&lt;BigDecimal&gt;get(&quot;ticketPrice&quot;), max);</span>
+    }
+
+    /** Makes &quot;%&quot; and &quot;_&quot; typed by the user match literally instead of acting as SQL wildcards. */
+    private static String escapeLike(String text) {
+<span class="fc" id="L75">        String escape = String.valueOf(LIKE_ESCAPE);</span>
+<span class="fc" id="L76">        return text.replace(escape, escape + escape).replace(&quot;%&quot;, escape + &quot;%&quot;).replace(&quot;_&quot;, escape + &quot;_&quot;);</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.12.202403310830</span></div></body></html>

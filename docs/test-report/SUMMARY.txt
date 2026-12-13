@@ -1,0 +1,24 @@
+Test report generated on 13-12-2026 15:47:06.73
+Backend exit code: 0 (0 = all tests passed)
+Frontend exit code: 0 (0 = all tests passed)
+
+--- Backend result lines ---
+[INFO] Tests run: 11, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 10.36 s -- in com.example.ticketbooking.auth.AuthControllerIntegrationTest
+[INFO] Tests run: 5, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.547 s -- in com.example.ticketbooking.auth.AuthServiceTest
+[INFO] Tests run: 10, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 3.483 s -- in com.example.ticketbooking.booking.BookingCancelIntegrationTest
+[INFO] Tests run: 10, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 2.777 s -- in com.example.ticketbooking.booking.BookingControllerIntegrationTest
+[INFO] Tests run: 7, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.211 s -- in com.example.ticketbooking.booking.BookingServiceCancelTest
+[INFO] Tests run: 10, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.029 s -- in com.example.ticketbooking.booking.BookingServiceTest
+[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.006 s -- in com.example.ticketbooking.config.AdminSeederTest
+[INFO] Tests run: 19, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 5.732 s -- in com.example.ticketbooking.event.EventControllerIntegrationTest
+[INFO] Tests run: 14, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 3.499 s -- in com.example.ticketbooking.event.EventSearchIntegrationTest
+[INFO] Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.009 s -- in com.example.ticketbooking.event.EventServiceSearchTest
+[INFO] Tests run: 13, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.022 s -- in com.example.ticketbooking.event.EventServiceTest
+[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.002 s -- in com.example.ticketbooking.event.EventTest
+[INFO] Tests run: 6, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.014 s -- in com.example.ticketbooking.security.JwtServiceTest
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 1.945 s -- in com.example.ticketbooking.TicketBookingApplicationTests
+[INFO] Tests run: 116, Failures: 0, Errors: 0, Skipped: 0
+
+--- Frontend result lines ---
+[2m Test Files [22m [1m[32m12 passed[39m[22m[90m (12)[39m
+[2m      Tests [22m [1m[32m71 passed[39m[22m[90m (71)[39m

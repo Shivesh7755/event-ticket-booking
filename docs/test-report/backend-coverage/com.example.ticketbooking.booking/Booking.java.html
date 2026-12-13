@@ -1,0 +1,95 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>Booking.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">ticket-booking</a> &gt; <a href="index.source.html" class="el_package">com.example.ticketbooking.booking</a> &gt; <span class="el_source">Booking.java</span></div><h1>Booking.java</h1><pre class="source lang-java linenums">package com.example.ticketbooking.booking;
+
+import com.example.ticketbooking.event.Event;
+import com.example.ticketbooking.user.User;
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
+import jakarta.persistence.FetchType;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
+import jakarta.persistence.Id;
+import jakarta.persistence.JoinColumn;
+import jakarta.persistence.ManyToOne;
+import jakarta.persistence.Table;
+import java.math.BigDecimal;
+import java.time.Instant;
+
+/** One purchase of tickets by one user for one event. */
+@Entity
+@Table(name = &quot;bookings&quot;)
+public class Booking {
+
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Long id;
+
+    @ManyToOne(fetch = FetchType.LAZY, optional = false)
+    @JoinColumn(name = &quot;user_id&quot;, nullable = false)
+    private User user;
+
+    @ManyToOne(fetch = FetchType.LAZY, optional = false)
+    @JoinColumn(name = &quot;event_id&quot;, nullable = false)
+    private Event event;
+
+    @Column(nullable = false)
+    private int tickets;
+
+    /** Ticket price at the time of booking multiplied by the number of tickets. */
+    @Column(name = &quot;total_price&quot;, nullable = false, precision = 10, scale = 2)
+    private BigDecimal totalPrice;
+
+    @Column(name = &quot;booked_at&quot;, nullable = false)
+    private Instant bookedAt;
+
+    @Enumerated(EnumType.STRING)
+    @Column(nullable = false, length = 20)
+    private BookingStatus status;
+
+    /** Required by JPA. */
+<span class="fc" id="L51">    protected Booking() {</span>
+<span class="fc" id="L52">    }</span>
+
+<span class="fc" id="L54">    public Booking(User user, Event event, int tickets, BigDecimal totalPrice, Instant bookedAt, BookingStatus status) {</span>
+<span class="fc" id="L55">        this.user = user;</span>
+<span class="fc" id="L56">        this.event = event;</span>
+<span class="fc" id="L57">        this.tickets = tickets;</span>
+<span class="fc" id="L58">        this.totalPrice = totalPrice;</span>
+<span class="fc" id="L59">        this.bookedAt = bookedAt;</span>
+<span class="fc" id="L60">        this.status = status;</span>
+<span class="fc" id="L61">    }</span>
+
+    public Long getId() {
+<span class="fc" id="L64">        return id;</span>
+    }
+
+    public User getUser() {
+<span class="fc" id="L68">        return user;</span>
+    }
+
+    public Event getEvent() {
+<span class="fc" id="L72">        return event;</span>
+    }
+
+    public int getTickets() {
+<span class="fc" id="L76">        return tickets;</span>
+    }
+
+    public BigDecimal getTotalPrice() {
+<span class="fc" id="L80">        return totalPrice;</span>
+    }
+
+    public Instant getBookedAt() {
+<span class="fc" id="L84">        return bookedAt;</span>
+    }
+
+    public BookingStatus getStatus() {
+<span class="fc" id="L88">        return status;</span>
+    }
+
+    public void setStatus(BookingStatus status) {
+<span class="fc" id="L92">        this.status = status;</span>
+<span class="fc" id="L93">    }</span>
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.12.202403310830</span></div></body></html>

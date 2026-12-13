@@ -1,0 +1,85 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>SecurityConfig.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">ticket-booking</a> &gt; <a href="index.source.html" class="el_package">com.example.ticketbooking.security</a> &gt; <span class="el_source">SecurityConfig.java</span></div><h1>SecurityConfig.java</h1><pre class="source lang-java linenums">package com.example.ticketbooking.security;
+
+import jakarta.servlet.http.HttpServletResponse;
+import java.io.IOException;
+import java.util.List;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.context.annotation.Bean;
+import org.springframework.context.annotation.Configuration;
+import org.springframework.http.HttpMethod;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.MediaType;
+import org.springframework.security.config.Customizer;
+import org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity;
+import org.springframework.security.config.annotation.web.builders.HttpSecurity;
+import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
+import org.springframework.security.config.annotation.web.configurers.AbstractHttpConfigurer;
+import org.springframework.security.config.http.SessionCreationPolicy;
+import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
+import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.security.web.SecurityFilterChain;
+import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
+import org.springframework.web.cors.CorsConfiguration;
+import org.springframework.web.cors.CorsConfigurationSource;
+import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
+
+/**
+ * Security rules:
+ * &lt;ul&gt;
+ *   &lt;li&gt;register and login are public, everything else needs a valid JWT;&lt;/li&gt;
+ *   &lt;li&gt;no server-side session (stateless), the token is sent on every request;&lt;/li&gt;
+ *   &lt;li&gt;admin-only actions are marked with {@code @PreAuthorize(&quot;hasRole('ADMIN')&quot;)} on controller methods.&lt;/li&gt;
+ * &lt;/ul&gt;
+ */
+@Configuration
+@EnableWebSecurity
+@EnableMethodSecurity
+<span class="fc" id="L37">public class SecurityConfig {</span>
+
+    @Bean
+    public PasswordEncoder passwordEncoder() {
+<span class="fc" id="L41">        return new BCryptPasswordEncoder();</span>
+    }
+
+    @Bean
+    public SecurityFilterChain securityFilterChain(HttpSecurity http, JwtService jwtService) throws Exception {
+<span class="fc" id="L46">        http</span>
+<span class="fc" id="L47">                .csrf(AbstractHttpConfigurer::disable) // not needed: no cookies/sessions, token header only</span>
+<span class="fc" id="L48">                .cors(Customizer.withDefaults())</span>
+<span class="fc" id="L49">                .sessionManagement(session -&gt; session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))</span>
+<span class="fc" id="L50">                .authorizeHttpRequests(auth -&gt; auth</span>
+<span class="fc" id="L51">                        .requestMatchers(HttpMethod.OPTIONS, &quot;/**&quot;).permitAll()</span>
+<span class="fc" id="L52">                        .requestMatchers(HttpMethod.POST, &quot;/api/auth/register&quot;, &quot;/api/auth/login&quot;).permitAll()</span>
+<span class="fc" id="L53">                        .anyRequest().authenticated())</span>
+<span class="fc" id="L54">                .exceptionHandling(errors -&gt; errors</span>
+<span class="fc" id="L55">                        .authenticationEntryPoint((request, response, ex) -&gt;</span>
+<span class="fc" id="L56">                                writeError(response, HttpStatus.UNAUTHORIZED, &quot;Authentication is required&quot;))</span>
+<span class="fc" id="L57">                        .accessDeniedHandler((request, response, ex) -&gt;</span>
+<span class="nc" id="L58">                                writeError(response, HttpStatus.FORBIDDEN, &quot;You do not have permission to perform this action&quot;)))</span>
+<span class="fc" id="L59">                .addFilterBefore(new JwtAuthFilter(jwtService), UsernamePasswordAuthenticationFilter.class);</span>
+<span class="fc" id="L60">        return http.build();</span>
+    }
+
+    /** Lets the React dev server (another origin) call this API from the browser. */
+    @Bean
+    public CorsConfigurationSource corsConfigurationSource(
+            @Value(&quot;${app.cors.allowed-origins}&quot;) List&lt;String&gt; allowedOrigins) {
+<span class="fc" id="L67">        CorsConfiguration configuration = new CorsConfiguration();</span>
+<span class="fc" id="L68">        configuration.setAllowedOrigins(allowedOrigins);</span>
+<span class="fc" id="L69">        configuration.setAllowedMethods(List.of(&quot;GET&quot;, &quot;POST&quot;, &quot;PUT&quot;, &quot;DELETE&quot;, &quot;OPTIONS&quot;));</span>
+<span class="fc" id="L70">        configuration.setAllowedHeaders(List.of(&quot;Authorization&quot;, &quot;Content-Type&quot;));</span>
+<span class="fc" id="L71">        UrlBasedCorsConfigurationSource source = new UrlBasedCorsConfigurationSource();</span>
+<span class="fc" id="L72">        source.registerCorsConfiguration(&quot;/api/**&quot;, configuration);</span>
+<span class="fc" id="L73">        return source;</span>
+    }
+
+    private static void writeError(HttpServletResponse response, HttpStatus status, String message) throws IOException {
+<span class="fc" id="L77">        response.setStatus(status.value());</span>
+<span class="fc" id="L78">        response.setContentType(MediaType.APPLICATION_JSON_VALUE);</span>
+<span class="fc" id="L79">        response.setCharacterEncoding(&quot;UTF-8&quot;);</span>
+<span class="fc" id="L80">        response.getWriter().write(&quot;{\&quot;status\&quot;:&quot; + status.value()</span>
+<span class="fc" id="L81">                + &quot;,\&quot;error\&quot;:\&quot;&quot; + status.getReasonPhrase()</span>
+                + &quot;\&quot;,\&quot;message\&quot;:\&quot;&quot; + message + &quot;\&quot;}&quot;);
+<span class="fc" id="L83">    }</span>
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.12.202403310830</span></div></body></html>
