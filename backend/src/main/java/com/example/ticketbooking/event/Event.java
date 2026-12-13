@@ -61,6 +61,14 @@ public class Event {
         this.seatsAvailable = seatsAvailable;
     }
 
+    /**
+     * True once the event's start time has been reached. This single rule is used for booking,
+     * cancelling and the "cancellable" flag, so it lives here instead of being copied around.
+     */
+    public boolean hasStarted(Instant now) {
+        return !eventDateTime.isAfter(now);
+    }
+
     public Long getId() {
         return id;
     }

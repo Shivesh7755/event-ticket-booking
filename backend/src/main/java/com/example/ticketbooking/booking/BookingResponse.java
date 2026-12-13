@@ -22,8 +22,7 @@ public record BookingResponse(
 
     public static BookingResponse from(Booking booking, Instant now) {
         var event = booking.getEvent();
-        boolean cancellable = booking.getStatus() == BookingStatus.CONFIRMED
-                && event.getEventDateTime().isAfter(now);
+        boolean cancellable = booking.getStatus() == BookingStatus.CONFIRMED && !event.hasStarted(now);
         return new BookingResponse(
                 booking.getId(),
                 event.getId(),

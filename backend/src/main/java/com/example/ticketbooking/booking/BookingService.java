@@ -45,7 +45,7 @@ public class BookingService {
                 .orElseThrow(() -> ApiException.notFound("Event " + eventId + " was not found"));
 
         Instant now = clock.instant();
-        if (!event.getEventDateTime().isAfter(now)) {
+        if (event.hasStarted(now)) {
             throw ApiException.conflict("This event has already started and can no longer be booked");
         }
         int available = event.getSeatsAvailable();
@@ -93,7 +93,7 @@ public class BookingService {
         }
         Instant now = clock.instant();
         Event event = booking.getEvent();
-        if (!event.getEventDateTime().isAfter(now)) {
+        if (event.hasStarted(now)) {
             throw ApiException.conflict("Bookings cannot be cancelled after the event has started");
         }
 
