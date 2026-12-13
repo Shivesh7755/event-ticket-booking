@@ -5,6 +5,7 @@ import java.time.Clock;
 import java.util.List;
 import java.util.Locale;
 import org.springframework.dao.DataIntegrityViolationException;
+import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -34,6 +35,25 @@ public class EventService {
     @Transactional(readOnly = true)
     public List<EventResponse> listUpcoming() {
         return eventRepository.findByEventDateTimeAfterOrderByEventDateTimeAsc(clock.instant())
+                .stream()
+                .map(EventResponse::from)
+                .toList();
+    }
+
+    /**
+     * Searches ALL events (past and future) by any combination of filters, soonest first.
+     * Invalid ranges are rejected before touching the database.
+     */
+    @Transactional(readOnly = true)
+    public List<EventResponse> search(EventSearchCriteria criteria) {
+        if (criteria.minPrice() != null && criteria.maxPrice() != null
+                && criteria.minPrice().compareTo(criteria.maxPrice()) > 0) {
+            throw ApiException.badRequest("minPrice cannot be greater than maxPrice");
+        }
+        if (criteria.from() != null && criteria.to() != null && criteria.from().isAfter(criteria.to())) {
+            throw ApiException.badRequest("'from' cannot be after 'to'");
+        }
+        return eventRepository.findAll(EventSpecifications.fromCriteria(criteria), Sort.by("eventDateTime").ascending())
                 .stream()
                 .map(EventResponse::from)
                 .toList();
