@@ -1,0 +1,10 @@
+# Used by integration tests (@ActiveProfiles("test")).
+# Tests run against a SEPARATE real MySQL database so they never touch your development data.
+spring:
+  datasource:
+    url: ${TEST_DB_URL:jdbc:mysql://localhost:3306/ticketbooking_test?connectionTimeZone=UTC&forceConnectionTimeZoneToSession=true}
+
+app:
+  admin:
+    email: ""        # do not seed an admin during tests
+    password: ""
