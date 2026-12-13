@@ -23,7 +23,7 @@ spring:
       accept-float-as-int: false
 
 server:
-  port: 8080
+  port: ${PORT:8080}
 
 app:
   jwt:
