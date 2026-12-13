@@ -1,0 +1,102 @@
+package com.example.ticketbooking.event;
+
+import com.example.ticketbooking.common.ApiException;
+import java.time.Clock;
+import java.util.List;
+import java.util.Locale;
+import org.springframework.dao.DataIntegrityViolationException;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+/** Business rules for managing events. */
+@Service
+public class EventService {
+
+    private final EventRepository eventRepository;
+    private final Clock clock;
+
+    public EventService(EventRepository eventRepository, Clock clock) {
+        this.eventRepository = eventRepository;
+        this.clock = clock;
+    }
+
+    @Transactional
+    public EventResponse create(CreateEventRequest request) {
+        String code = normalizeCode(request.eventCode());
+        if (eventRepository.existsByEventCode(code)) {
+            throw duplicateCode(code);
+        }
+        Event event = new Event(code, request.name().trim(), request.venue().trim(), request.category().trim(),
+                request.eventDateTime(), request.ticketPrice(), request.seatsAvailable());
+        return save(event, code);
+    }
+
+    @Transactional(readOnly = true)
+    public List<EventResponse> listUpcoming() {
+        return eventRepository.findByEventDateTimeAfterOrderByEventDateTimeAsc(clock.instant())
+                .stream()
+                .map(EventResponse::from)
+                .toList();
+    }
+
+    @Transactional
+    public EventResponse update(Long id, UpdateEventRequest request) {
+        Event event = findEvent(id);
+        String code = normalizeCode(request.eventCode());
+        if (eventRepository.existsByEventCodeAndIdNot(code, id)) {
+            throw duplicateCode(code);
+        }
+        event.setEventCode(code);
+        event.setName(request.name().trim());
+        event.setVenue(request.venue().trim());
+        event.setCategory(request.category().trim());
+        event.setEventDateTime(request.eventDateTime());
+        event.setTicketPrice(request.ticketPrice());
+        if (request.seatsAvailable() != null) {
+            event.setSeatsAvailable(request.seatsAvailable());
+        }
+        return save(event, code);
+    }
+
+    @Transactional
+    public void delete(Long id) {
+        eventRepository.delete(findEvent(id));
+    }
+
+    @Transactional
+    public EventResponse addSeats(Long id, int seats) {
+        if (seats < 1) {
+            throw ApiException.badRequest("Seats to add must be at least 1");
+        }
+        if (eventRepository.increaseSeats(id, seats) == 0) {
+            throw notFound(id);
+        }
+        return EventResponse.from(findEvent(id));
+    }
+
+    private Event findEvent(Long id) {
+        return eventRepository.findById(id).orElseThrow(() -> notFound(id));
+    }
+
+    /** Saves and flushes now so a database uniqueness violation is reported as a clear 409. */
+    private EventResponse save(Event event, String code) {
+        try {
+            return EventResponse.from(eventRepository.saveAndFlush(event));
+        } catch (DataIntegrityViolationException raceCondition) {
+            throw duplicateCode(code);
+        }
+    }
+
+    /** Codes are stored trimmed and upper-case so "rock-1" and "ROCK-1" count as the same code. */
+    private static String normalizeCode(String code) {
+        return code.trim().toUpperCase(Locale.ROOT);
+    }
+
+    private static ApiException duplicateCode(String code) {
+        return ApiException.conflict("An event with code '" + code + "' already exists");
+    }
+
+    private static ApiException notFound(Long id) {
+        return ApiException.notFound("Event " + id + " was not found");
+    }
+}

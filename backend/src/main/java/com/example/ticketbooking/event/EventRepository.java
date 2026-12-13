@@ -1,0 +1,25 @@
+package com.example.ticketbooking.event;
+
+import java.time.Instant;
+import java.util.List;
+import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Modifying;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
+
+public interface EventRepository extends JpaRepository<Event, Long> {
+
+    boolean existsByEventCode(String eventCode);
+
+    boolean existsByEventCodeAndIdNot(String eventCode, Long id);
+
+    List<Event> findByEventDateTimeAfterOrderByEventDateTimeAsc(Instant now);
+
+    /**
+     * Adds seats in ONE database statement ("seats = seats + n"), so two admins adding seats at the
+     * same moment cannot overwrite each other. Returns how many rows changed (0 = no such event).
+     */
+    @Modifying
+    @Query("update Event e set e.seatsAvailable = e.seatsAvailable + :seats where e.id = :id")
+    int increaseSeats(@Param("id") Long id, @Param("seats") int seats);
+}
